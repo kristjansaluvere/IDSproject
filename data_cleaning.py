@@ -7,7 +7,6 @@ Original file is located at
     https://colab.research.google.com/drive/1_xoA18Rg4_QK02BRmTPyIyCbI9VBtKes
 """
 
-import os
 import pandas as pd
 import numpy as np
 
@@ -40,6 +39,24 @@ casualties = casualties_raw[[c for c in casualties_cols if c in casualties_raw.c
 collisions = collisions_raw[[c for c in collisions_cols if c in collisions_raw.columns]].copy()
 vehicles   = vehicles_raw[[c for c in vehicles_cols if c in vehicles_raw.columns]].copy()
 
+# Verify the source keys and the number of related records for each collision.
+collision_ids = collisions["collision_index"]
+if collision_ids.isna().any() or not collision_ids.is_unique:
+    raise ValueError("Missing or duplicate collision_index in the collisions table.")
+
+for records, reference, count_column in [
+    (vehicles, "vehicle_reference", "number_of_vehicles"),
+    (casualties, "casualty_reference", "number_of_casualties"),
+]:
+    keys = records[["collision_index", reference]]
+    if keys.isna().any().any() or keys.duplicated().any():
+        raise ValueError(f"Missing or duplicate key in {reference} records.")
+    if not records["collision_index"].isin(collision_ids).all():
+        raise ValueError(f"Unknown collision_index in {reference} records.")
+    counts = records.groupby("collision_index").size()
+    if collision_ids.map(counts).fillna(0).ne(collisions[count_column]).any():
+        raise ValueError(f"Related records disagree with {count_column}.")
+
 # Replace missing codes
 casualties_neg1 = ["casualty_class", "casualty_severity", "casualty_type", "escooter_flag"]
 collisions_neg1 = ["collision_severity", "day_of_week", "road_type",
@@ -69,7 +86,7 @@ weather_map = {1: "Fine", 2: "Raining", 3: "Snow",
                4: "Fine", 5: "Raining", 6: "Snow",
                7: "Fog or mist", 8: "Other"}
 
-wind_map = {1: False, 2: False, 3: False, 4: True, 5: True, 6: True, 7: False, 8: False}
+wind_map = {1: False, 2: False, 3: False, 4: True, 5: True, 6: True}
 
 light_map = {1: "Daylight", 4: "Darkness - lights lit", 5: "Darkness - lights unlit",
              6: "Darkness - no lighting", 7: "Darkness - lighting unknown"}
@@ -89,7 +106,7 @@ casualties["casualty_class_label"] = casualties["casualty_class"].map(cas_class_
 
 collisions["collision_severity"] = collisions["collision_severity"].map(severity_map)
 collisions["weather"] = collisions["weather_conditions"].map(weather_map)
-collisions["high_winds"] = collisions["weather_conditions"].map(wind_map)
+collisions["high_winds"] = collisions["weather_conditions"].map(wind_map).astype("boolean")
 collisions["light"] = collisions["light_conditions"].map(light_map)
 collisions["surface"] = collisions["road_surface_conditions"].map(surface_map)
 collisions["road_type"] = collisions["road_type"].map(road_type_map)
@@ -110,17 +127,17 @@ casualties_flags = casualties.assign(is_escooter_c = (casualties["escooter_flag"
                                      is_pedestrian = (casualties["casualty_class"] == 3),
                                      is_fatal = (casualties["casualty_severity"] == 1)).groupby("collision_index", as_index=False).agg(
                                          has_escooter_c = ("is_escooter_c", "any"),
-                                         has_pedestrian = ("is_pedestrian", "any"),
+                                         has_pedestrian_casualty = ("is_pedestrian", "any"),
                                          fatal_casualties = ("is_fatal", "sum")
                                      )
 
-collisions_clean = (collisions.merge(vehicle_flags, on="collision_index", how="left").merge(casualties_flags, on="collision_index", how="left"))
+collisions_clean = (collisions.merge(vehicle_flags, on="collision_index", how="left", validate="one_to_one").merge(casualties_flags, on="collision_index", how="left", validate="one_to_one"))
 collisions_clean["has_escooter"] = (collisions_clean["has_escooter_v"].fillna(False) |
                                      collisions_clean["has_escooter_c"].fillna(False))
-bool_cols = ["has_cyclist", "has_motorcycle", "has_car", "has_pedestrian"]
+bool_cols = ["has_cyclist", "has_motorcycle", "has_car", "has_pedestrian_casualty"]
 collisions_clean[bool_cols] = collisions_clean[bool_cols].fillna(False).astype(bool)
 collisions_clean["fatal_casualties"] = collisions_clean["fatal_casualties"].fillna(0).astype(int)
-raw_cols = ["day_of_week", "time", "road_type", "light_conditions",
+raw_cols = ["day_of_week", "time", "light_conditions",
             "weather_conditions", "road_surface_conditions", "urban_or_rural_area",
             "has_escooter_v", "has_escooter_c"]
 collisions_clean = collisions_clean.drop(columns=raw_cols)
@@ -133,5 +150,6 @@ print("--- Cleaned ---")
 print(f"Casualties : {raw_shapes['casualties']} -> {casualties.shape}")
 print(f"Collisions : {raw_shapes['collisions']} -> {collisions_clean.shape} (collisions_clean)")
 print(f"Vehicles : {raw_shapes['vehicles']} -> {vehicles.shape}")
-print(f"2025 E-scooter collisions: {collisions_clean["has_escooter"].sum():,}")
+print(f"2025 E-scooter collisions: {collisions_clean['has_escooter'].sum():,}")
+
 
