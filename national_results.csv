@@ -1,0 +1,4 @@
+method,coverage_pct,p05_pct,p95_pct
+All collisions,19.040648575610856,,
+Serious or fatal only,15.47123071726157,,
+Random baseline,3.8900386593101377,3.5842435161205572,4.181210824606839
