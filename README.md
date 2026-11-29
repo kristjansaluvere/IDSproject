@@ -1,5 +1,19 @@
 # IDSproject
 
+__Project files__  
+
+`Regional_analysis.py` - Compares three hotspot selection methods using 2024 and 2025 collision data and writes the national and regional results to CSV files.  
+`regional_map.py` - Reads the results and creates the national comparison chart (plot_national()) and the regional map and chart (plot_regions()).  
+`dft-road-casualty-statistics-collision-2024.csv` - Contains the 2024 collision records used to select potential hotspots.  
+`dft-road-casualty-statistics-collision-2025.csv` - Contains the 2025 collision records used to evaluate how many serious or fatal collisions occurred in the selected areas.  
+`lookup.csv` - Maps local authority codes to the regions used in the analysis.  
+`regions.geojson` - Contains the region boundaries used to draw the map of Great Britain.  
+`national_results.csv` - Contains national coverage for all three methods and the range from the random baseline simulations.  
+`regional_results.csv` - Contains the number of selected cells and the coverage of each method in each region.  
+
+
+
+
 # 1  
 1. Jagame ala 1 × 1 km ruutudeks. Kasutame tabelis olevaid meetrites koordinaate location_easting_osgr ja location_northing_osgr.
 2. Võrdlusmeetod valib 100 ruutu, kus jaanuarist septembrini registreeriti kõige rohkem õnnetusi.
