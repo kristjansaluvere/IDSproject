@@ -36,7 +36,7 @@ __Project files__
 
 Road safety authorities operate with limited resources for inspections, enforcement, and infrastructure improvements, making effective hotspot prioritization important. Since serious and fatal collisions are relatively rare, relying only on previous severe collisions may overlook areas with consistently high overall collision activity.
 
-Using official Great Britain STATS19 road safety data from 2024–2025, this project investigates whether total collision frequency provides a stronger spatial signal for identifying future serious and fatal collision hotspots. We also explore regional differences in hotspot coverage and examine how collision severity and vehicle involvement relate to weather conditions and collision timing.
+Using official Great Britain STATS19 road safety data from 2024 and 2025, this project investigates whether total collision frequency provides a stronger spatial signal for identifying future serious and fatal collision hotspots. We also explore regional differences in hotspot coverage and examine how collision severity and vehicle involvement relate to weather conditions and collision timing.
 
 ### Overall Project Goals
 
@@ -49,7 +49,7 @@ Using official Great Britain STATS19 road safety data from 2024–2025, this pro
 - **Grid.** Divide Great Britain into 1 × 1 km cells using `location_easting_osgr` and `location_northing_osgr`, grouped into 11 regions.
 - **Methods.** Using 2024 data, select the top 5% of active cells in each region based on all collisions. Compare this with selecting the same number of cells based only on serious or fatal collisions, and benchmark both against random selection.
 - **Evaluation.** Measure the percentage of serious or fatal collisions in 2025 that occurred within the selected cells. All methods select the same number of cells per region, keeping the comparison fair.
-- **Output.** A regional map and a national comparison chart showing how much of the 2025 serious or fatal collisions each method captures
+- **Output.** A regional map and a national comparison chart showing how much of the 2025 serious or fatal collisions each method captures.
   
 ### 2. Descriptive Analyses (2025)
 
