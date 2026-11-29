@@ -49,8 +49,8 @@ Using official Great Britain STATS19 road safety data from 2024–2025, this pro
 - **Grid.** Divide Great Britain into 1 × 1 km cells using `location_easting_osgr` and `location_northing_osgr`, grouped into 11 regions.
 - **Methods.** Using 2024 data, select the top 5% of active cells in each region based on all collisions. Compare this with selecting the same number of cells based only on serious or fatal collisions, and benchmark both against random selection.
 - **Evaluation.** Measure the percentage of serious or fatal collisions in 2025 that occurred within the selected cells. All methods select the same number of cells per region, keeping the comparison fair.
-- **Output.** A regional map and a national comparison chart showing how much of the 2025 serious or fatal collisions each method captures (19.04% for all-collision ranking, 15.47% for severity-based ranking, and 3.89% for random selection).
-
+- **Output.** A regional map and a national comparison chart showing how much of the 2025 serious or fatal collisions each method captures
+  
 ### 2. Descriptive Analyses (2025)
 
 - **Weather and severity.** How does collision severity vary across weather conditions? Use a heatmap based on the cleaned `weather` column to compare the proportions of slight, serious, and fatal collisions within each weather category, alongside the number of recorded collisions.
