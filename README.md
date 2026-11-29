@@ -16,7 +16,7 @@ __Project files__
 
 `data_cleaning.py` - Cleans the 2025 collision, vehicle and casualty records, converts coded values into readable labels, and combines vehicle and casualty information into one row per collision. 
 
-`Regional_analysis.py` - Compares three hotspot selection methods using 2024 and 2025 collision data and writes the national and regional results to CSV files.  
+`regional_analysis.py` - Compares three hotspot selection methods using 2024 and 2025 collision data and writes the national and regional results to CSV files.  
 
 `regional_map.py` - Reads the results and creates the national comparison chart (plot_national()) and the regional map and chart (plot_regions()).  
 
@@ -61,7 +61,7 @@ To reproduce the project, download or clone the repository and make sure the ori
 
 Start by running `data_cleaning.py` to clean and combine the 2025 collision, vehicle and casualty data. This generates `collisions_clean.csv`, which is used for the descriptive analysis.
 
-Next, run `Regional_analysis.py` to perform the hotspot analysis using the 2024 and 2025 collision datasets. This generates `national_results.csv` and `regional_results.csv`, containing the national and regional results.
+Next, run `regional_analysis.py` to perform the hotspot analysis using the 2024 and 2025 collision datasets. This generates `national_results.csv` and `regional_results.csv`, containing the national and regional results.
 
 Finally, open `IDS2026_HW10.ipynb` and run the notebook cells in order to reproduce the analysis and visualizations, including the national comparison chart, regional map and weather severity heatmap.
 
