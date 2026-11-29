@@ -38,6 +38,12 @@ Road safety authorities operate with limited resources for inspections, enforcem
 
 Using official Great Britain STATS19 road safety data from 2024–2025, this project investigates whether total collision frequency provides a stronger spatial signal for identifying future serious and fatal collision hotspots. We also explore regional differences in hotspot coverage and examine how collision severity and vehicle involvement relate to weather conditions and collision timing.
 
+### Overall Project Goals
+
+- **Evaluate hotspot prediction.** Determine whether ranking grid cells by all previous collisions identifies more future serious and fatal collisions than severity-based ranking or random selection, both nationally and across the 11 regions.
+- **Explore geographical patterns.** Examine how hotspot coverage and collision concentration vary across Great Britain, and consider whether geographical characteristics such as urban and rural settings or road environments could help explain regional differences.
+- **Investigate collision severity.** Explore how weather conditions and vehicle involvement relate to collision severity and the timing of recorded collisions.
+
 ### 1. Spatial Hotspot Prediction (2024 -> 2025)
 
 - **Grid.** Divide Great Britain into 1 × 1 km cells using `location_easting_osgr` and `location_northing_osgr`, grouped into 11 regions.
@@ -49,8 +55,16 @@ Using official Great Britain STATS19 road safety data from 2024–2025, this pro
 
 - **Weather and severity.** How does collision severity vary across weather conditions? Use a heatmap based on the cleaned `weather` column to compare the proportions of slight, serious, and fatal collisions within each weather category, alongside the number of recorded collisions.
 
-### 3. Overall Project Goals
+## Reproducing the Analysis
 
-- **Evaluate hotspot prediction:** Determine whether ranking grid cells by all previous collisions identifies more future serious and fatal collisions than severity-based ranking or random selection, both nationally and across the 11 regions.
-- **Explore geographical patterns:** Examine how hotspot coverage and collision concentration vary across Great Britain, and consider whether geographical characteristics such as urban and rural settings or road environments could help explain regional differences.
-- **Investigate collision severity:** Explore how weather conditions and vehicle involvement relate to collision severity and the timing of recorded collisions.
+To reproduce the project, download or clone the repository and make sure the original STATS19 datasets and supporting files are available in the project directory.
+
+Start by running `data_cleaning.py` to clean and combine the 2025 collision, vehicle and casualty data. This generates `collisions_clean.csv`, which is used for the descriptive analysis.
+
+Next, run `Regional_analysis.py` to perform the hotspot analysis using the 2024 and 2025 collision datasets. This generates `national_results.csv` and `regional_results.csv`, containing the national and regional results.
+
+Finally, open `IDS2026_HW10.ipynb` and run the notebook cells in order to reproduce the analysis and visualizations, including the national comparison chart, regional map and weather severity heatmap.
+
+`IDS2026_HW07.ipynb` contains the original data exploration and initial research questions.
+
+All scripts and notebooks should be run from the project directory so that the file paths work correctly.
