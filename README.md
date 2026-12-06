@@ -1,4 +1,4 @@
-# I5 — Severe Road Collision Hotspot Prediction
+# I5 — UK Severe Road Collision Hotspot Prediction
 __Kristofer Voodla, Kristjan Saluvere__
 
 __Project files__  
