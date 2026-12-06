@@ -39,6 +39,8 @@ __Project files__
 - `regional_map.svg` - Regional map and dumbbell comparison chart across all 11 regions.
 - `zoom_100km.svg` - Cell level 100 km × 100 km grid comparison centered on the West Midlands.
 
+`I5.pdf` - The official poster
+
 ## Motivation and Goals
 
 Road safety authorities operate with limited resources for inspections, enforcement and infrastructure improvements, making effective hotspot prioritization important. Since serious and fatal collisions are relatively rare, relying only on previous severe collisions may overlook areas with consistently high overall collision activity.
