@@ -1,4 +1,4 @@
-# I5 — Road Collision Hotspot Prediction and Severity Analysis
+# I5 — Severe Road Collision Hotspot Prediction
 __Kristofer Voodla, Kristjan Saluvere__
 
 __Project files__  
@@ -12,59 +12,61 @@ __Project files__
 
 `collisions_clean.csv` - Contains the cleaned 2025 data used for severity analysis, with one row per collision and fields such as weather, road type and collision severity.  
 
-`dft-road-casualty-statistics-road-safety-open-dataset-data-guide-2025 (1).xlsx` - Official Department for Transport data guide explaining the variables and codes used in the source files.  
+`dft-road-casualty-statistics-road-safety-open-dataset-data-guide-2025.xlsx` - Official Department for Transport data guide explaining the variables and codes used in the source files.  
 
-`data_cleaning.py` - Cleans the 2025 collision, vehicle and casualty records, converts coded values into readable labels, and combines vehicle and casualty information into one row per collision. 
-
-`regional_analysis.py` - Compares three hotspot selection methods using 2024 and 2025 collision data and writes the national and regional results to CSV files.  
-
-`regional_map.py` - Reads the results and creates the national comparison chart (plot_national()) and the regional map and chart (plot_regions()).  
+`data_cleaning.py` - Cleans the 2025 collision, vehicle and casualty records, converts coded values into readable labels, and combines vehicle and casualty information into one row per collision. Outputs `collisions_clean.csv`.
 
 `lookup.csv` - Maps local authority codes to the regions used in the analysis.  
 
+`regional_analysis.py` - The main script that runs the hotspot test. It uses 2024 crash data to guess which 1 km² areas will have the most serious/fatal crashes in 2025. It tests three rules: all past crashes, only serious/fatal past crashes and random selection. It evaluates each rule on actual 2025 crashes and saves the results to `national_results.csv` and `regional_results.csv`.
+
+`national_results.csv` - The overall results of Great Britain scores. Shows what percentage of 2025 serious/fatal crashes each of the three methods caught.
+
+`regional_results.csv` - Contains the number of selected cells and the coverage of every method in each of the 11 regions.  
+
 `regions.geojson` - Contains the region boundaries used to draw the map of Great Britain.  
 
-`national_results.csv` - Contains national coverage for all three methods and the range from the random baseline simulations.  
+`regional_map.py` - Reads `national_results.csv`, `regional_results.csv`, and `regions.geojson` to generate the national comparison chart (`national_comparison.svg`) and the regional map and chart (`regional_map.svg`).
 
-`regional_results.csv` - Contains the number of selected cells and the coverage of each method in each region.  
+`zoom.py` - Generates `zoom_100km.svg`, comparing 2024 top 5% hotspots (all collisions vs. serious/fatal only) against actual 2025 serious/fatal collisions in a 100 km × 100 km West Midlands window.
 
-`IDS2026_HW07.ipynb` - Introduces the original research questions and explores the 2025 road safety data, including how collision severity varies by weather condition.  
+`IDS2026_HW07.ipynb` - Introduces the original research questions and explores the 2025 road safety data.
 
 `IDS2026_HW10.ipynb` - Presents the final hotspot prediction methods, evaluates them on 2025 collisions, and displays the national comparison chart and regional map.  
 
 ## Motivation and Goals
 
-Road safety authorities operate with limited resources for inspections, enforcement, and infrastructure improvements, making effective hotspot prioritization important. Since serious and fatal collisions are relatively rare, relying only on previous severe collisions may overlook areas with consistently high overall collision activity.
+Road safety authorities operate with limited resources for inspections, enforcement and infrastructure improvements, making effective hotspot prioritization important. Since serious and fatal collisions are relatively rare, relying only on previous severe collisions may overlook areas with consistently high overall collision activity.
 
-Using official Great Britain STATS19 road safety data from 2024 and 2025, this project investigates whether total collision frequency provides a stronger spatial signal for identifying future serious and fatal collision hotspots. We also explore regional differences in hotspot coverage and examine how collision severity and vehicle involvement relate to weather conditions and collision timing.
+Using official Great Britain STATS19 police reported injury collision data (2024–2025), this project tests whether ranking 1 km × 1 km grid cells by all prior collisions (including slight ones) captures more future serious and fatal collisions than ranking by prior serious/fatal collisions alone or selecting cells at random. STATS19 is the official system used by police forces in Great Britain to record road collisions that result in injury and are reported to the police.  
 
 ### Overall Project Goals
+- **Evaluate hotspot prediction:** Test whether ranking 1 km × 1 km grid cells by all prior collisions captures more future serious and fatal collisions than severity-only ranking or random selection, both nationally and across all 11 regions.
+- **Explore geographical patterns:** Compare how hotspot coverage and the gap between methods vary across Great Britain's regions.
+- **Explore collision severity (initial analysis):** Examine how collision severity relates to weather conditions, vehicle involvement, and timing in the 2025 dataset (`IDS2026_HW07.ipynb`).
 
-- **Evaluate hotspot prediction.** Determine whether ranking grid cells by all previous collisions identifies more future serious and fatal collisions than severity-based ranking or random selection, both nationally and across the 11 regions.
-- **Explore geographical patterns.** Examine how hotspot coverage and collision concentration vary across Great Britain, and consider whether geographical characteristics such as urban and rural settings or road environments could help explain regional differences.
-- **Investigate collision severity.** Explore how weather conditions and vehicle involvement relate to collision severity and the timing of recorded collisions.
+## Methodology
 
-### 1. Spatial Hotspot Prediction (2024 -> 2025)
+1. **Data preparation:** Using 2024 and 2025 Great Britain collision records, we assign each collision to a 1 km × 1 km grid cell (`location_easting_osgr`, `location_northing_osgr`) and map it to one of 11 regions via ONS local authority district codes (`lookup.csv`).
+2. **Historical collision counts:** For every grid cell with at least one collision in 2024, we calculate two counts: total collisions (slight, serious, and fatal) and serious/fatal collisions only.
+3. **Rank and select hotspots:** Within each region, we rank active 2024 cells in descending order under each count and select the top 5% (rounded up).
+4. **Random baseline:** In each region, we randomly sample the same number of active cells without replacement and repeat this 1,000 times to estimate expected random coverage.
+5. **Evaluate on unseen data:** Using 2025 serious and fatal collisions, we calculate the percentage of all serious and fatal collisions occurring inside the cells selected by each method, both nationally and per region.
 
-- **Grid.** Divide Great Britain into 1 × 1 km cells using `location_easting_osgr` and `location_northing_osgr`, grouped into 11 regions.
-- **Methods.** Using 2024 data, select the top 5% of active cells in each region based on all collisions. Compare this with selecting the same number of cells based only on serious or fatal collisions, and benchmark both against random selection.
-- **Evaluation.** Measure the percentage of serious or fatal collisions in 2025 that occurred within the selected cells. All methods select the same number of cells per region, keeping the comparison fair.
-- **Output.** A regional map and a national comparison chart showing how much of the 2025 serious or fatal collisions each method captures.
-  
-### 2. Descriptive Analyses (2025)
-
-- **Weather and severity.** How does collision severity vary across weather conditions? Use a heatmap based on the cleaned `weather` column to compare the proportions of slight, serious, and fatal collisions within each weather category, alongside the number of recorded collisions.
 
 ## Reproducing the Analysis
 
-To reproduce the project, download or clone the repository and make sure the original STATS19 datasets and supporting files are available in the project directory.
+To reproduce the project, download or clone the repository and make sure the original datasets and supporting files are available in the project directory.
 
-Start by running `data_cleaning.py` to clean and combine the 2025 collision, vehicle and casualty data. This generates `collisions_clean.csv`, which is used for the descriptive analysis.
+1. **Run the hotspot prediction analysis** to generate `national_results.csv` and `regional_results.csv` (the script uses fixed random seeds, so the numbers will match exactly):
+`python3 regional_analysis.py dft-road-casualty-statistics-collision-2024.csv dft-road-casualty-statistics-collision-2025.csv`
 
-Next, run `regional_analysis.py` to perform the hotspot analysis using the 2024 and 2025 collision datasets. This generates `national_results.csv` and `regional_results.csv`, containing the national and regional results.
+2. **Generate the figures** (`national_comparison.svg` and `regional_map.svg`):
+   `python3 regional_map.py`
 
-Finally, open `IDS2026_HW10.ipynb` and run the notebook cells in order to reproduce the analysis and visualizations, including the national comparison chart, regional map and weather severity heatmap.
-
-`IDS2026_HW07.ipynb` contains the original data exploration and initial research questions.
+3. **Generate the West Midlands 100 km × 100 km comparison figure** (`zoom_100km.svg`):
+   `python3 zoom.py`
 
 All scripts and notebooks should be run from the project directory so that the file paths work correctly.
+
+**Note on `data_cleaning.py` and `collisions_clean.csv`:** The script was created for our initial project plan to clean and filter the 2025 collision, casualty, and vehicle datasets, but it is not needed to reproduce the final hotspot analysis because our approach and plans changed. For more context on the original plan, data cleaning, how our approach changed and earlier exploratory work, see `IDS2026_HW07.ipynb` and `IDS2026_HW10.ipynb`.
