@@ -45,8 +45,8 @@ def plot_zoom(center_x=407, center_y=287, size_km=100):
     # Top 5% hotspots
     active24 = box[box["all24"] > 0]
     k = int(np.ceil(len(active24) * 0.05))
-    top_all = active24.sort_values("all24", ascending=False).head(k)
-    top_severe = active24.sort_values("severe24", ascending=False).head(k)
+    top_all = active24.sort_values(["all24", "x", "y"], ascending=[False, True, True]).head(k)
+    top_severe = active24.sort_values(["severe24", "x", "y"], ascending=[False, True, True]).head(k)
 
     # Measure how well the hotspots perform
     total_severe25 = int(box["severe25"].sum())
